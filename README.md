@@ -101,6 +101,7 @@ With the plugin install, type `/inspector-g:` and the name. With the script inst
 | `privacy` / `reliability` / `quality` / `ai` | Personal data / production readiness / code and tests / AI features |
 | `rails` / `nest` | Framework specialists |
 | `report` / `retro` | Rebuild the HTML report / record lessons so the kit improves |
+| `clickup` | Create one ClickUp task per finding (asks first, updates instead of duplicating) |
 
 Plain requests work too: "check the billing logic", "is the onboarding good?", "audit the Next.js app".
 
@@ -133,7 +134,7 @@ When idle, the kit adds about 1,700 tokens to a session (skill and command descr
 - An overview, with the most urgent findings first.
 - A searchable findings list with a detail pane, filters and keyboard shortcuts.
 - A per-finding status (Open, In progress, Fixed, Won't fix) saved in your browser.
-- Copy-as-ticket and CSV export.
+- Copy-as-ticket, CSV export, and a **Send to ClickUp** page: tick findings in a table, click **Create tickets**, and paste the generated command into Claude Code. It also exports a CSV for ClickUp's spreadsheet importer. After syncing, each finding links to its ClickUp task.
 - Coverage, the test plan, dark mode and a print view.
 
 To rebuild it, or to view many projects at once:

@@ -32,6 +32,10 @@ Use the prefix of the area that found the issue (see the area table in saas-audi
 - **Low**: small risk or weak practice. Fix when convenient.
 - **Info**: not a flaw today, but worth knowing or cleaning up.
 
+## Sending findings to ClickUp
+
+When the user asks to send findings to ClickUp (or runs the clickup command), follow `references/clickup.md`. The report page also has a **Download for ClickUp** button (CSV for ClickUp's spreadsheet importer) and shows an **Open in ClickUp** link on findings that have a task.
+
 ## Adding to an earlier run
 
 If `audit-output/` already has results (for example the user ran one area at a time), ADD to them. Keep every existing finding and coverage row. Add the new ones, update rows for items re-checked in this run (and say so in the finding), never renumber existing IDs, and recompute the summary and counts from the combined set. Only start fresh if the user asks for a new audit; then move the old folder to `audit-output-<date>/` first.

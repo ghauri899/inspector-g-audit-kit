@@ -216,9 +216,21 @@ def test_ui_capture():
     shutil.rmtree(site)
 
 
+def test_clickup_links():
+    tmp = tempfile.mkdtemp()
+    out = os.path.join(tmp, "audit-output")
+    shutil.copytree(os.path.join(ROOT, "examples", "sample-audit-output"), out)
+    open(os.path.join(out, "clickup.json"), "w").write('{"tasks":{"RBAC-001":{"url":"https://app.clickup.com/t/abc"},"INT-003":{"url":"javascript:alert(1)"}}}')
+    code, log = run(os.path.join(S, "audit-report", "scripts", "view_report.py"), out)
+    html = open(os.path.join(out, "report.html"), encoding="utf-8").read()
+    expect("clickup links", html, must=['"cu": "https://app.clickup.com/t/abc"', "Download for ClickUp", "Open in ClickUp", "Send to ClickUp", "/inspector-g:clickup ", "Ticket prefix", "||'INTERNAL'"],
+           must_not=["javascript:alert(1)"])
+    shutil.rmtree(tmp)
+
+
 if __name__ == "__main__":
     for t in (test_frontend_scan, test_pii_scan, test_quality_scan, test_find_routes, test_rails_scan, test_nest_scan,
-              test_detect_stack, test_view_report, test_install, test_ui_capture):
+              test_detect_stack, test_view_report, test_clickup_links, test_install, test_ui_capture):
         before = len(failures)
         t()
         print(("PASS " if len(failures) == before else "FAIL ") + t.__name__)

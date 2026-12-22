@@ -48,7 +48,7 @@ When installed as a plugin, these skills appear with a prefix (for example `insp
 - **One area**: when the user names one ("check the billing logic"), run recon briefly, then only that skill, verifier and report.
 - **Quick scan**: `detect_stack.py` plus every applicable scanner, verify only the highest-risk leads, write `00-quick-scan.md`. No full checklists. Use it for a first look or many repos at once.
 
-Short commands (plugin install: `/inspector-g:<name>`; script install: `/ig-<name>`): audit, quick, frontend, backend, ui, ux, a11y, perf, security, rbac, billing, infra, integrations, privacy, reliability, quality, ai, rails, nest, report, retro.
+Short commands (plugin install: `/inspector-g:<name>`; script install: `/ig-<name>`): audit, quick, frontend, backend, ui, ux, a11y, perf, security, rbac, billing, infra, integrations, privacy, reliability, quality, ai, rails, nest, report, clickup, retro.
 
 ## Steps
 

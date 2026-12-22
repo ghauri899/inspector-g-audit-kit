@@ -316,6 +316,10 @@ def load_project(folder, debug=False):
             if fn.lower().endswith(".md") and "finding" in fn.lower():
                 ftxt = read(folder, fn); break
     summary = read(folder, "03-summary.md") or ""
+    try:
+        cu = (json.loads(read(folder, "clickup.json") or "{}").get("tasks") or {})
+    except (ValueError, AttributeError):
+        cu = {}
     cards = parse_cards(ftxt or "")
     tabs = findings_from_tables(summary) + findings_from_tables(ftxt or "") + findings_from_tables(read(folder, "00-quick-scan.md") or "")
     byid = {f["id"]: f for f in cards}
@@ -369,6 +373,10 @@ def load_project(folder, debug=False):
     mt = max([os.path.getmtime(os.path.join(folder, k)) for k in KNOWN if os.path.isfile(os.path.join(folder, k))] or [time.time()])
     if debug:
         print(f"  [{project_name(folder)}] cards={len(cards)} table_rows={len(tabs)} total={len(findings)} coverage_rows={len(cov)}")
+    for f in findings:
+        u = (cu.get(f["id"]) or {}).get("url", "") if isinstance(cu.get(f["id"]), dict) else ""
+        if isinstance(u, str) and u.startswith("https://"):
+            f["cu"] = u
     return {"name": project_name(folder), "date": time.strftime("%d %b %Y", time.localtime(mt)),
             "findings": findings,
             "coverage": cov, "docs": docs, "short": short, "files": files, "listed": listed[:80], "listed_more": max(0, len(listed) - 80)}
@@ -388,9 +396,19 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--ac)}:focus-visibl
 .nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;border:0;background:none;text-align:left;color:var(--mut);width:100%}
 .nav:hover{background:var(--surf2);color:var(--fg)}.nav.on{background:var(--acs);color:var(--ac);font-weight:600}
 .nav .n{margin-left:auto;font-size:12px;background:var(--surf2);border-radius:999px;padding:1px 8px;color:var(--mut)}.nav.on .n{background:var(--surf);color:var(--ac)}
-.sp{flex:1}.tool{display:flex;gap:6px;padding:6px 4px}.tool button,.btn{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:7px 11px;font-size:13px}
+.sp{flex:1}.tool{display:flex;gap:6px;padding:6px 4px}.tool button,.btn{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:7px 11px;font-size:13px}a.btn{text-decoration:none;color:inherit;display:inline-block}
 .btn:hover,.tool button:hover{background:var(--surf2)}.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}html[data-theme=dark] .btn.pri{color:#0e1218}
 main{padding:28px 32px 70px;min-width:0}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 10px}.lede{color:var(--mut);margin:0 0 20px}
+.tk-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.tk-tools input[type=search]{flex:1;min-width:200px}
+.tk-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:14px;background:var(--surf)}
+table.tk{width:100%;border-collapse:collapse;font-size:13.5px;min-width:820px}table.tk th{position:sticky;top:0;background:var(--surf2);text-align:left;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+table.tk td{padding:10px 12px;border-bottom:1px solid var(--bd);vertical-align:top}table.tk tr:last-child td{border-bottom:0}table.tk tr.sel td{background:color-mix(in srgb,var(--ac) 9%,transparent)}
+table.tk tr.dim td{opacity:.55}table.tk td.ck,table.tk th.ck{width:36px;text-align:center}table.tk input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--ac)}
+table.tk .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}table.tk a.t{color:inherit;text-decoration:none;font-weight:600}table.tk a.t:hover{text-decoration:underline}
+.tk-bar{position:sticky;bottom:12px;margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:12px 16px;box-shadow:var(--sh)}
+.tk-bar b{font-size:15px}#tkp{width:140px;background:var(--surf2);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;color:var(--tx,inherit)}#tkp:focus{outline:2px solid var(--ac);outline-offset:1px}.mb{position:fixed;inset:0;background:rgba(10,14,22,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.md{background:var(--surf);border-radius:16px;max-width:680px;width:100%;max-height:90vh;overflow:auto;padding:24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.md pre{background:var(--surf2);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;white-space:pre-wrap;word-break:break-word;font-size:13px;margin:10px 0}.md ol{padding-left:20px;line-height:1.7}
 .card{background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;box-shadow:var(--sh)}
 .grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 .stat{border-left:5px solid var(--bd);cursor:pointer;text-align:left;width:100%}.stat b{display:block;font-size:30px;line-height:1.1}.stat small{color:var(--mut)}
@@ -460,11 +478,11 @@ const pill=(s)=>`<span class="pill sev-${s}">${s}</span>`;
 function stacked(items){const t=items.reduce((a,b)=>a+b.v,0)||1;return `<div class="bar">${items.filter(i=>i.v).map(i=>`<i title="${esc(i.n)}: ${i.v}" style="width:${i.v/t*100}%;background:${i.c}"></i>`).join('')}</div>`}
 function donut(parts){const t=parts.reduce((a,b)=>a+b.v,0);if(!t)return '<div class="muted">No data</div>';let off=0;const R=42,C=2*Math.PI*R;
  return `<svg width="120" height="120" viewBox="0 0 120 120" role="img"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--surf2)" stroke-width="16"/>${parts.filter(p=>p.v).map(p=>{const l=p.v/t*C,s=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${p.c}" stroke-width="16" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l;return s}).join('')}<text x="60" y="65" text-anchor="middle" font-size="20" font-weight="700" fill="var(--fg)">${t}</text></svg>`}
-function nav(){const cv=D.coverage.length;const items=[['overview','Overview',''],['findings','Findings',F.length],['coverage','Coverage',cv||''],['quick','Quick scan',''],['summary','Summary',''],['map','System map',''],['notchecked','Not checked',''],['tests','Test plan',''],['files','Other files',D.files.length||'']].filter(i=>i[0]==='overview'||i[0]==='findings'||(i[0]==='coverage'?(cv||D.docs.coverage):i[0]==='files'?(D.files.length||D.listed.length):D.docs[i[0]]));
+function nav(){const cv=D.coverage.length;const items=[['overview','Overview',''],['findings','Findings',F.length],['coverage','Coverage',cv||''],['quick','Quick scan',''],['summary','Summary',''],['map','System map',''],['notchecked','Not checked',''],['tests','Test plan',''],['tickets','Send to ClickUp',F.filter(f=>!f.cu&&!isDone(f)).length||''],['files','Other files',D.files.length||'']].filter(i=>i[0]==='overview'||i[0]==='findings'||(i[0]==='tickets'&&F.length)||(i[0]==='coverage'?(cv||D.docs.coverage):i[0]==='files'?(D.files.length||D.listed.length):D.docs[i[0]]));
  $('#nav').innerHTML=items.map(i=>`<button class="nav" data-v="${i[0]}" onclick="go('${i[0]}')">${i[1]}${i[2]!==''?`<span class="n">${i[2]}</span>`:''}</button>`).join('')}
 function go(v,id){location.hash='/'+v+(id?'/'+id:'')}
 function route(){const p=location.hash.replace(/^#\/?/,'').split('/');const v=p[0]||'overview';$$('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0);
- const V={overview,findings,coverage,quick:()=>doc('Quick scan','quick'),summary:()=>doc('Summary','summary'),map:()=>doc('System map','map'),notchecked:()=>doc('What was not checked','notchecked'),tests:()=>doc('Tests to add','tests'),files};
+ const V={overview,findings,coverage,quick:()=>doc('Quick scan','quick'),summary:()=>doc('Summary','summary'),map:()=>doc('System map','map'),notchecked:()=>doc('What was not checked','notchecked'),tests:()=>doc('Tests to add','tests'),tickets,files};
  (V[v]||overview)(p[1])}
 function overview(){const done=F.filter(isDone).length,open=F.length-done,crit=cnt('Critical'),hi=cnt('High');
  const head=crit+hi? `<b>${crit+hi} serious issue${crit+hi>1?'s':''}</b> (${crit} critical, ${hi} high) should be fixed first.`:(F.length?'No critical or high issues were reported.':'No findings were parsed from this folder.');
@@ -490,7 +508,7 @@ function findings(id){
  <div class="frow"><select onchange="filt.conf=this.value;list()"><option value="">Any confidence</option>${[...new Set(F.map(f=>f.conf))].map(c=>`<option ${filt.conf===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
  ${areas.length?`<select onchange="filt.area=this.value;list()"><option value="">All areas</option>${areas.map(a=>`<option ${filt.area===a?'selected':''}>${esc(a)}</option>`).join('')}</select>`:''}
  <select onchange="filt.stat=this.value;list()"><option value="">Any progress</option><option ${filt.stat==='Not done'?'selected':''}>Not done</option>${STAT.map(s=>`<option ${filt.stat===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
- <div class="row"><span class="hint" id="cn"></span><span style="flex:1"></span><button class="btn" onclick="csv()">Export CSV</button><button class="btn" onclick="clr()">Clear filters</button></div></div><div class="items" id="items"></div></div><div class="card fd" id="fd"></div></div>`;
+ <div class="row"><span class="hint" id="cn"></span><span style="flex:1"></span><button class="btn" onclick="csv()">Export CSV</button><button class="btn" title="CSV for ClickUp: Import &gt; Spreadsheet. Uses the current filters and skips findings marked Fixed or Won't fix." onclick="cuCsv()">Download for ClickUp</button><button class="btn" onclick="clr()">Clear filters</button></div></div><div class="items" id="items"></div></div><div class="card fd" id="fd"></div></div>`;
  sel=id&&by[id]?id:(sel&&by[sel]?sel:null);list(true)}
 function tg(s){filt.sev.has(s)?filt.sev.delete(s):filt.sev.add(s);$$('.chip').forEach(c=>c.classList.toggle('on',filt.sev.has(c.dataset.s)));list()}
 function clr(){filt.sev=new Set();filt.conf=filt.area=filt.stat=filt.q='';findings(sel)}
@@ -511,9 +529,53 @@ function detail(){const f=by[sel],d=$('#fd');if(!f){d.innerHTML='<div class="emp
  ${f.conf==='Possible'?`<div class="card" style="background:var(--surf2);box-shadow:none;margin-bottom:12px">This one is <b>Possible</b>, not confirmed. Something could not be ruled out yet &mdash; read the evidence section for what still needs checking.</div>`:''}
  ${f.sections.map(s=>{const c=s.t==='What is wrong'?'hl':s.t==='How to fix it'?'fix':'';return `<div class="sec ${c}"><h3>${esc(s.t)}</h3><div>${s.h}</div></div>`}).join('')}
  ${rel.filter(r=>by[r]&&r!==f.id).length?`<div class="row"><span class="hint">Related:</span>${rel.filter(r=>by[r]&&r!==f.id).map(r=>`<button class="chip" onclick="pick('${r}')">${r}</button>`).join('')}</div>`:''}
- <div class="row" style="margin-top:16px"><button class="btn pri" onclick="copy(ticket(by['${f.id}']),'Ticket text copied')">Copy as ticket</button><button class="btn" onclick="copy(location.href.split('#')[0]+'#/findings/${f.id}','Link copied')">Copy link</button>
+ <div class="row" style="margin-top:16px"><button class="btn pri" onclick="copy(ticket(by['${f.id}']),'Ticket text copied')">Copy as ticket</button>${f.cu?`<a class="btn" href="${esc(f.cu)}" target="_blank" rel="noopener noreferrer">Open in ClickUp</a>`:''}<button class="btn" onclick="copy(location.href.split('#')[0]+'#/findings/${f.id}','Link copied')">Copy link</button>
  <span style="flex:1"></span><button class="btn" ${i<=0?'disabled':''} onclick="pick('${(L[i-1]||{}).id}')">&larr; Prev</button><button class="btn" ${i>=L.length-1?'disabled':''} onclick="pick('${(L[i+1]||{}).id}')">Next &rarr;</button></div>`}
 function setSt(id,v){ST[id]=v;save();list();nav();}
+const TKK='ig-tk-'+D.name;let TK=new Set();try{TK=new Set(JSON.parse(localStorage.getItem(TKK)||'[]').filter(i=>by[i]))}catch(e){}
+let TKP='';try{TKP=localStorage.getItem('ig-tk-prefix')||''}catch(e){}
+const tkPrefix=()=>(TKP.replace(/[\[\]]/g,'').replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice(0,30))||'INTERNAL';
+const tkSave=()=>{try{localStorage.setItem(TKK,JSON.stringify([...TK]))}catch(e){}};let tkq='',tkHide=true;
+function tkList(){return F.filter(f=>(!tkHide||(!f.cu&&!isDone(f)))&&(!tkq||f.text.includes(tkq.toLowerCase())))}
+function tickets(){const v=$('#view');
+ v.innerHTML=`<h1>Send to ClickUp</h1><p class="muted" style="max-width:760px">Tick the findings you want as ClickUp tasks, then click <b>Create tickets</b>. Each finding becomes one task named <b>[prefix] [ID] title</b> (prefix INTERNAL unless you type another below), with its full write-up, a priority from its severity (Critical → Urgent, High → High, Medium → Normal, Low/Info → Low) and tags.</p>
+ <div class="tk-tools"><input type="search" id="tkq" placeholder="Search findings" value="${esc(tkq)}"><button class="btn" onclick="tkPick('ch')">Select Critical + High</button><button class="btn" onclick="tkPick('all')">Select all shown</button><button class="btn" onclick="tkPick('none')">Clear selection</button>
+ <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tkh" ${tkHide?'checked':''}> Hide fixed and already sent</label></div>
+ <p class="hint" id="tkpv" style="margin:0 0 10px"></p><div class="tk-wrap"><table class="tk"><thead><tr><th class="ck"><input type="checkbox" id="tka" title="Select all shown" aria-label="Select all shown"></th><th>ID</th><th>Severity</th><th>Finding</th><th>Area</th><th>Where</th><th>Progress</th><th>ClickUp</th></tr></thead><tbody id="tkb"></tbody></table></div>
+ <div class="tk-bar"><b id="tkn"></b><span class="hint" id="tkx"></span><span style="flex:1"></span>
+ <label class="hint" style="display:flex;gap:6px;align-items:center" title="Every task name starts with this, in square brackets, so these tasks are easy to find and filter in ClickUp.">Ticket prefix <input id="tkp" value="${esc(TKP)}" placeholder="INTERNAL" maxlength="30" aria-describedby="tkpv"></label><button class="btn" onclick="tkCsv()">Download CSV of selected</button><button class="btn pri" id="tkgo" onclick="tkGo()">Create tickets</button></div>`;
+ $('#tkq').oninput=e=>{tkq=e.target.value;tkRows()};$('#tkp').oninput=e=>{TKP=e.target.value;try{localStorage.setItem('ig-tk-prefix',TKP)}catch(x){}tkCount()};$('#tkh').onchange=e=>{tkHide=e.target.checked;tkRows()};
+ $('#tka').onchange=e=>{tkList().forEach(f=>e.target.checked?TK.add(f.id):TK.delete(f.id));tkSave();tkRows()};tkRows()}
+function tkRows(){const L=tkList();$('#tkb').innerHTML=L.length?L.map(f=>`<tr class="${TK.has(f.id)?'sel':''} ${f.cu||isDone(f)?'dim':''}">
+ <td class="ck"><input type="checkbox" data-id="${esc(f.id)}" ${TK.has(f.id)?'checked':''} aria-label="Select ${esc(f.id)}"></td><td class="mono">${esc(f.id)}</td><td>${pill(f.sev)}</td>
+ <td><a class="t" href="#/findings/${encodeURIComponent(f.id)}">${esc(f.title)}</a>${f.conf&&f.conf!=='Confirmed'?`<div class="hint">${esc(f.conf)}</div>`:''}</td><td>${esc(f.area||'')}</td><td class="mono">${esc(f.where||'')}</td><td>${esc(stat(f))}</td>
+ <td>${f.cu?`<a href="${esc(f.cu)}" target="_blank" rel="noopener noreferrer">Open task</a>`:'<span class="hint">Not sent</span>'}</td></tr>`).join(''):`<tr><td colspan="8" class="muted" style="padding:24px;text-align:center">No findings to show. ${tkHide?'Untick "Hide fixed and already sent" to see all.':''}</td></tr>`;
+ $$('#tkb input[type=checkbox]').forEach(c=>c.onchange=()=>{c.checked?TK.add(c.dataset.id):TK.delete(c.dataset.id);tkSave();c.closest('tr').classList.toggle('sel',c.checked);tkCount()});tkCount()}
+function tkCount(){const n=TK.size,L=tkList(),a=$('#tka');const ex=tkSel()[0]||L[0]||F[0];$('#tkpv').innerHTML=ex?`Tasks will be named like: <b>${esc('['+tkPrefix()+'] ['+ex.id+'] '+ex.title)}</b>`:'';$('#tkn').textContent=n+' selected';const c={};[...TK].forEach(i=>{const s=by[i].sev;c[s]=(c[s]||0)+1});
+ $('#tkx').textContent=n?Object.entries(c).map(([s,k])=>k+' '+s).join(' · '):'Select at least one finding';$('#tkgo').disabled=!n;$('#tkgo').textContent=n?`Create ${n} ticket${n>1?'s':''} in ClickUp`:'Create tickets';
+ if(a){const s=L.filter(f=>TK.has(f.id)).length;a.checked=L.length>0&&s===L.length;a.indeterminate=s>0&&s<L.length}}
+function tkPick(m){if(m==='none')TK.clear();else tkList().filter(f=>m==='all'||f.sev==='Critical'||f.sev==='High').forEach(f=>TK.add(f.id));tkSave();tkRows()}
+function tkSel(){return F.filter(f=>TK.has(f.id))}
+function tkCsv(){const L=tkSel();if(!L.length){tip('Select at least one finding');return}cuCsv(L)}
+function tkGo(){const L=tkSel();if(!L.length)return;const cmd='/inspector-g:clickup ['+tkPrefix()+'] '+L.map(f=>f.id).join(', ');const again=L.filter(f=>f.cu).length;
+ const m=document.createElement('div');m.className='mb';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Create tickets in ClickUp');
+ m.innerHTML=`<div class="md"><h2 style="margin-top:0">Create ${L.length} ticket${L.length>1?'s':''} in ClickUp</h2>
+ <p>Tasks will be named <b>${esc('['+tkPrefix()+']')} [ID] title</b>. One last step happens in Claude Code, which signs in to ClickUp securely. This page never holds your ClickUp login.</p>
+ <ol><li>Copy this command:</li></ol><pre id="tkcmd">${esc(cmd)}</pre><button class="btn pri" id="tkcp">Copy command</button>
+ <ol start="2"><li>In Claude Code (terminal or VS Code), with this project open, paste it and press Enter.</li><li>Claude asks which ClickUp list to use and shows the tasks. Nothing is created until you say yes.</li><li>When it is done, refresh this page to see an <b>Open task</b> link for each finding.</li></ol>
+ ${again?`<p class="hint">${again} selected finding${again>1?'s are':' is'} already in ClickUp. Those tasks will be updated, not duplicated.</p>`:''}
+ <p class="hint">First time? Connect ClickUp to Claude once. See "Send findings to ClickUp" in the kit's beginner guide. No Claude Code at hand? Use <b>Download CSV of selected</b> and ClickUp's Import &gt; Spreadsheet.</p>
+ <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="tkclose">Close</button></div></div>`;
+ document.body.appendChild(m);const close=()=>{m.remove();document.removeEventListener('keydown',kd);$('#tkgo')&&$('#tkgo').focus()};const kd=e=>{if(e.key==='Escape')close()};
+ document.addEventListener('keydown',kd);m.onclick=e=>{if(e.target===m)close()};$('#tkclose').onclick=close;$('#tkcp').onclick=()=>copy(cmd,'Command copied. Paste it in Claude Code');$('#tkcp').focus()}
+function cuText(s){return String(s||'').split('\n').filter(l=>!/^\s*\|?\s*:?-{3,}/.test(l)&&!/^\s*\|\s*\|\s*\|\s*$/.test(l)).map(l=>l.replace(/^\s*\|\s*\*\*([^*|]+)\*\*\s*\|\s*(.*?)\s*\|\s*$/,'$1: $2').replace(/\*\*/g,'').replace(/`/g,'').replace(/^#{1,6}\s*/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+function cuCsv(list){const P={Critical:1,High:2,Medium:3,Low:4,Info:4,Unrated:3};const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const L=list||F.filter(match).filter(f=>!isDone(f));if(!L.length){tip('Nothing to export with these filters');return}
+ const px=tkPrefix();const r=[['Task Name','Description','Priority','Tags','Finding ID','Severity','Where']].concat(L.map(f=>['['+px+'] ['+f.id+'] '+f.title,
+  cuText(`Severity: ${f.sev} (${MEAN[f.sev]||''})\nConfidence: ${f.conf||''}\n${f.area?'Area: '+f.area+'\n':''}${f.where?'Where: '+f.where+'\n':''}${f.effort?'Fix effort: '+f.effort+'\n':''}\n${f.raw||''}\n\nFrom the Inspector G audit of ${D.name} (${D.date}).`),
+  P[f.sev]||3,['inspector-g',slug(px),slug(D.name),slug(f.sev),slug((f.area||'').split(':')[0])].filter(Boolean).join(','),f.id,f.sev,f.where||'']));
+ const t='\ufeff'+r.map(x=>x.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=D.name+'-clickup-import.csv';a.click();
+ tip(L.length+' tasks saved. In ClickUp: Import > Spreadsheet')}
 function csv(){const r=[['ID','Severity','Confidence','Area','Title','Where','Effort','Progress']].concat(F.filter(match).map(f=>[f.id,f.sev,f.conf,f.area,f.title,f.where,f.effort,stat(f)]));
  const t=r.map(x=>x.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=D.name+'-findings.csv';a.click()}
 let cf='';

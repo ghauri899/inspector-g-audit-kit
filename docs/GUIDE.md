@@ -72,7 +72,7 @@ If the report needs rebuilding (for example after editing a file), type this in 
 - **Findings** lists every problem. Click one to see what is wrong, why it matters, the proof, how to fix it, and how to check the fix worked.
 - Severity tells you when to fix: **Critical** today, **High** this week, **Medium** this month, **Low** when convenient, **Info** for your information only.
 - Use the **Your progress** box on each finding to mark it Fixed. This is saved in your browser only.
-- **Copy as ticket** copies a finding so you can paste it into Jira, Linear, GitHub or a similar tool.
+- **Copy as ticket** copies one finding as formatted text to paste into any ticket tool. For ClickUp there are faster ways (see Step 5).
 - **Test plan** lists the tests to add so each problem stays fixed.
 - **Not checked** lists what the audit could not check and what it needs to check it.
 
@@ -82,6 +82,27 @@ If the report needs rebuilding (for example after editing a file), type this in 
 2. Fix the problems, starting with Critical.
 3. Run the same command again to confirm the fixes.
 4. Type `/inspector-g:retro` and tell Claude which findings were wrong or missing. The kit learns from this for the next audit.
+
+## Step 5. Send findings to ClickUp (optional)
+
+Choose one way:
+
+**A. Pick findings in the report (easiest).** In the report, open **Send to ClickUp**. Tick the findings you want (or use **Select Critical + High**). Type a **Ticket prefix** if you want one (it goes in square brackets at the start of each task name; if you leave it empty it is `[INTERNAL]`), then click **Create tickets**. Copy the command it shows, paste it into Claude Code with the project open, and press Enter.
+
+**Or type the command yourself:**
+```
+/inspector-g:clickup [INTERNAL] critical and high
+```
+The word in square brackets is the prefix for the task names. Leave it out and `[INTERNAL]` is used.
+Either way, Claude asks which ClickUp list to use, shows the tasks it will create, and waits for your yes. Each finding becomes one task with the right priority (Critical becomes Urgent, High stays High, Medium becomes Normal, Low stays Low) and tags. Running it again updates the same tasks instead of making duplicates. The report then shows an **Open in ClickUp** button on each finding.
+
+The first time only, connect ClickUp to Claude:
+- **Terminal:** run `claude mcp add --transport http clickup https://mcp.clickup.com/mcp`, start `claude`, type `/mcp` and sign in to ClickUp.
+- **VS Code:** type `/mcp` in the Claude panel, click **Add server**, choose HTTP, paste `https://mcp.clickup.com/mcp`, then sign in.
+
+**B. Spreadsheet import (no setup).** On the **Send to ClickUp** page, tick findings and click **Download CSV of selected** (or use **Download for ClickUp** on the Findings page). In ClickUp, choose **Import**, then **Spreadsheet**, pick the downloaded file and the list, check that Task Name, Description, Priority and Tags are matched, and import.
+
+Use a private ClickUp list for security findings. Everyone with access to the list, including guests, can read the tasks.
 
 ---
 
@@ -110,6 +131,7 @@ Type these in Claude (terminal or VS Code chat panel) with the project open. You
 | Check AI or chatbot features | `/inspector-g:ai` |
 | Rails or NestJS specific checks | `/inspector-g:rails` or `/inspector-g:nest` |
 | Rebuild the report page | `/inspector-g:report` |
+| Send findings to ClickUp | `/inspector-g:clickup` |
 | Tell the kit what it got right or wrong | `/inspector-g:retro` |
 
 Plain words also work: "check the billing logic", "is the onboarding easy?".
@@ -139,6 +161,7 @@ Plain words also work: "check the billing logic", "is the onboarding easy?".
 | `/inspector-g:` shows nothing | Restart Claude (terminal: `/exit`, then `claude`; VS Code: **Developer: Reload Window**). Then type `/plugins` and check that `inspector-g` is installed and enabled. |
 | `python3: command not found` (Windows) | Use `py` instead of `python3`, or install Python from python.org and tick "Add to PATH". |
 | The report shows 0 findings | Run `/inspector-g:report` again. If it still shows 0, open `audit-output/02-findings.md`; if that has findings, report a problem (see below). |
+| `/inspector-g:clickup` says ClickUp is not connected | Connect it once (see Step 5), then run the command again. Or use **Download for ClickUp** in the report. |
 | The audit stops or runs out of space on a big project | Run one area at a time (`/inspector-g:security`, then `/inspector-g:billing` ...). Each adds to the same report. |
 | Claude asks to install a tool (for example Playwright or Brakeman) | It is optional. Say yes only if your team allows installing tools in this project. Otherwise say no; the audit continues without it. |
 | Each skill appears twice | The kit was installed twice (plugin and script). Remove one: `claude plugin uninstall inspector-g`, or run `./install.sh --uninstall` from the kit folder. |
