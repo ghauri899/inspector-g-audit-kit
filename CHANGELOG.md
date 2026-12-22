@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.2.1 - 2026-12-22
+- The `/inspector-g:` menu now shows only the 22 short commands. The 18 internal skills are hidden from it (`user-invocable: false`); Claude still uses them automatically, and plain requests work as before.
+
 ## 2.2.0 - 2026-12-22
 - ClickUp: new `clickup` command creates one task per finding through ClickUp's official MCP server (priority from severity, tags, asks before creating, updates instead of duplicating, saves links in `audit-output/clickup.json`).
 - Report: **Download for ClickUp** button (CSV for ClickUp's spreadsheet importer, respects filters, skips Fixed/Won't fix) and **Open in ClickUp** links on synced findings (only https links are shown).

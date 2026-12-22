@@ -1,6 +1,7 @@
 ---
 name: nestjs-audit
 description: NestJS specific audit: advisories (Express and Fastify adapters), global guards and public routes, ValidationPipe and DTOs, serialisation, tenant context, GraphQL, WebSockets, microservices, config, Swagger, throttling. Use for NestJS apps.
+user-invocable: false
 ---
 
 # NestJS Audit

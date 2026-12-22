@@ -1,7 +1,7 @@
 {
   "name": "inspector-g",
   "displayName": "Inspector G Audit Kit",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Veteran-style audits of SaaS projects: backend security, tenants and RBAC, accounting, infrastructure, integrations, frontend (React/Next.js security, accessibility, performance), privacy, reliability, code quality and AI features. Plain-language reports that list every issue, plus a test plan.",
   "author": { "name": "ghauri899", "url": "https://github.com/ghauri899" },
   "homepage": "https://github.com/ghauri899/inspector-g-audit-kit",

@@ -1,6 +1,7 @@
 ---
 name: ux-ui-audit
 description: Expert UX and UI review: Nielsen heuristics for SaaS, key journeys, onboarding, states, data-heavy screens, pricing and cancellation flows and dark patterns, visual consistency, responsive layouts and dark mode, with screenshots when the app runs. Use for UX check, UI check, design or usability review.
+user-invocable: false
 ---
 
 # UX and UI Audit

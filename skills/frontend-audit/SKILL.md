@@ -1,6 +1,7 @@
 ---
 name: frontend-audit
 description: Audits web frontends (React, Next.js, Vue and server-rendered views): browser security, Next.js server/client boundary and caching, auth in the UI, accessibility (WCAG 2.2 AA), Core Web Vitals, state, forms, errors, tracking, i18n, SEO, build and tests. Use for frontend, React, Next.js, accessibility or web performance audits.
+user-invocable: false
 ---
 
 # Frontend Audit

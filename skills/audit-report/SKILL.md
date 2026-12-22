@@ -1,6 +1,7 @@
 ---
 name: audit-report
 description: Writes the plain-language audit report (every finding, coverage, test plan) and builds the HTML report viewer. Use after findings are verified, or to rebuild or rewrite a report.
+user-invocable: false
 ---
 
 # Audit Report Writer

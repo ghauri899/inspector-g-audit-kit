@@ -1,6 +1,7 @@
 ---
 name: tenant-rbac-audit
 description: Audits tenant isolation, roles and permissions: cross-customer data access (BOLA/IDOR), property and function-level authorization, separation of duties, admin and impersonation tools. Use for RBAC, permissions, multi-tenant or access-control review.
+user-invocable: false
 ---
 
 # Tenant Isolation and RBAC Audit

@@ -1,6 +1,7 @@
 ---
 name: finding-verifier
 description: Quality gate that re-checks every candidate audit finding against the code, labels it Confirmed, Possible or Rejected, and merges duplicates. Use before writing any audit report or when asked if an issue is real.
+user-invocable: false
 ---
 
 # Finding Verifier

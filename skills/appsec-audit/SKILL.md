@@ -1,6 +1,7 @@
 ---
 name: appsec-audit
 description: Application security audit: login, sessions, tokens, OAuth, injection, business-logic abuse, APIs, files, secrets, crypto, dependencies and supply chain, logging (OWASP ASVS 5.0, Top 10, API Top 10). Use for security review or vulnerability hunting.
+user-invocable: false
 ---
 
 # Application Security Audit

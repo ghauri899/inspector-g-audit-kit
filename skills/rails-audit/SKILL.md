@@ -1,6 +1,7 @@
 ---
 name: rails-audit
 description: Ruby on Rails specific audit: versions and advisories, Brakeman and bundler-audit, strong params, ActiveRecord SQL injection, ERB/Hotwire escaping, CSRF, Devise, Pundit/CanCanCan, tenancy, Active Storage, Action Cable, jobs, migrations. Use for Rails apps.
+user-invocable: false
 ---
 
 # Rails Audit

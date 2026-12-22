@@ -64,7 +64,7 @@ Or from your terminal:
 claude plugin marketplace add ghauri899/inspector-g-audit-kit
 claude plugin install inspector-g@inspector-g-kit
 ```
-To update later, run `claude plugin update inspector-g`. Skills appear with the plugin prefix, for example `/inspector-g:saas-audit-lead`, but you rarely need to type them.
+To update later, run `claude plugin update inspector-g`. Type `/inspector-g:` to see the 22 short commands. The 18 skills behind them are hidden from that list; Claude uses them automatically.
 
 ### Option B: copy the skills (no plugin system)
 ```

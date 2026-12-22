@@ -1,6 +1,7 @@
 ---
 name: reliability-performance-audit
 description: Audits production readiness: observability and alerts, timeouts and retries, per-tenant limits, database performance and safe migrations, caching, capacity, release safety, disaster recovery and cost runaways. Use for reliability, scaling, performance or SRE review.
+user-invocable: false
 ---
 
 # Reliability and Performance Audit

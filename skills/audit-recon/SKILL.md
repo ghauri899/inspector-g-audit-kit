@@ -1,6 +1,7 @@
 ---
 name: audit-recon
 description: First step of any audit: detects the stack and maps the system (apps, tenancy, roles, entry points, data, money flows, integrations, infra, trust boundaries) and decides which audit areas apply. Use before audit passes or when asked how a project is built.
+user-invocable: false
 ---
 
 # Audit Recon

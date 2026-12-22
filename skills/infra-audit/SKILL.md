@@ -1,6 +1,7 @@
 ---
 name: infra-audit
 description: Audits cloud and infrastructure: IAM, network, data stores, containers and Kubernetes, IaC, secrets, CI/CD, backups and security monitoring. Use for infrastructure, cloud, DevOps or deployment security review.
+user-invocable: false
 ---
 
 # Infrastructure Audit

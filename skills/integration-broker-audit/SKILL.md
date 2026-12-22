@@ -1,6 +1,7 @@
 ---
 name: integration-broker-audit
 description: Audits integrations and messaging: webhooks in and out, queues, retries, dead letters, idempotency, third-party credentials, contracts and observability. Use for webhook, queue, job or integration review.
+user-invocable: false
 ---
 
 # Integration and Broker Audit

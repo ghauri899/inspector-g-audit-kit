@@ -1,6 +1,7 @@
 ---
 name: saas-audit-lead
 description: Runs a full veteran-style audit of a SaaS codebase across backend security, tenants and RBAC, accounting, infrastructure, integrations, frontend, UX/UI, privacy, reliability, code quality, AI features, Rails and NestJS. Use for audit this project, full audit, due diligence, frontend or backend only audit. Coordinates the other audit skills.
+user-invocable: false
 ---
 
 # SaaS Audit Lead

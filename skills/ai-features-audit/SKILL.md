@@ -1,6 +1,7 @@
 ---
 name: ai-features-audit
 description: Audits LLM and AI features: prompt injection, cross-tenant data in prompts and vector search, output handling, agent tools and excessive agency, cost limits, provider data settings, evaluation and EU AI Act transparency (OWASP LLM Top 10). Use when the product calls an AI model.
+user-invocable: false
 ---
 
 # AI Features Audit

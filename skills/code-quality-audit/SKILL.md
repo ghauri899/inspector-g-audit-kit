@@ -1,6 +1,7 @@
 ---
 name: code-quality-audit
 description: Audits whether code can be safely changed and handed over: tests of critical paths, CI gates, architecture, duplicated business logic, hotspots, typing, end-of-life dependencies, licences, docs and knowledge concentration. Use for code quality, tech debt, test coverage or handover review.
+user-invocable: false
 ---
 
 # Code Quality and Maintainability Audit

@@ -1,6 +1,7 @@
 ---
 name: accounting-integrity-audit
 description: Audits money logic: amounts and rounding, ledgers, idempotent payments, invoices, refunds, credits, tax, revenue recognition, reconciliation and financial controls. Use for billing, payments, invoices or accounting review.
+user-invocable: false
 ---
 
 # Accounting Integrity Audit

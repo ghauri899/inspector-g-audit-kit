@@ -1,6 +1,7 @@
 ---
 name: audit-retro
 description: Makes the audit kit improve itself: records right, wrong and missed findings in a learnings file and proposes checklist edits for approval. Use at the end of an audit, when a finding was wrong or missed, or to update the kit's standards.
+user-invocable: false
 ---
 
 # Audit Retro (self-improvement)

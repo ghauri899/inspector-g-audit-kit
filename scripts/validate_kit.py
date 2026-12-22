@@ -60,6 +60,8 @@ def main():
             err(f"{s}: name must be kebab-case and <= 64 chars")
         if re.search(r"claude|anthropic", s):
             err(f"{s}: name must not contain 'claude' or 'anthropic'")
+        if fm.get("user-invocable") != "false":
+            err(f"{s}: add 'user-invocable: false' so the / menu shows only the short commands")
         d = fm.get("description", "")
         if not d:
             err(f"{s}: empty description")

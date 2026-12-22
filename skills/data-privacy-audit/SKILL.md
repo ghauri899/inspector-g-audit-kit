@@ -1,6 +1,7 @@
 ---
 name: data-privacy-audit
 description: Audits personal data handling: inventory, consent and cookies, minimisation, retention and deletion, data subject requests, personal data in logs, third parties and transfers, breach readiness (GDPR, UK GDPR, CCPA). Use for privacy, GDPR or PII review.
+user-invocable: false
 ---
 
 # Data Privacy Audit
