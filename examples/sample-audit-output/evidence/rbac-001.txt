@@ -1,0 +1,2 @@
+GET /invoices/1042 as tenant 1
+200 OK (invoice of tenant 2, fields masked)

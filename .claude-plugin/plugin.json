@@ -1,0 +1,11 @@
+{
+  "name": "inspector-g",
+  "displayName": "Inspector G Audit Kit",
+  "version": "2.1.0",
+  "description": "Veteran-style audits of SaaS projects: backend security, tenants and RBAC, accounting, infrastructure, integrations, frontend (React/Next.js security, accessibility, performance), privacy, reliability, code quality and AI features. Plain-language reports that list every issue, plus a test plan.",
+  "author": { "name": "ghauri899", "url": "https://github.com/ghauri899" },
+  "homepage": "https://github.com/ghauri899/inspector-g-audit-kit",
+  "repository": "https://github.com/ghauri899/inspector-g-audit-kit",
+  "license": "MIT",
+  "keywords": ["audit", "security", "saas", "rbac", "multi-tenant", "accounting", "nextjs", "react", "accessibility", "privacy", "gdpr", "reliability", "code-review"]
+}

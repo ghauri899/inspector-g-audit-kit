@@ -1,0 +1,10 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    devise (4.9.4)
+    pundit (2.4.0)
+    rails (8.0.2)
+    sidekiq (7.3.0)
+
+RUBY VERSION
+   ruby 3.3.4p94

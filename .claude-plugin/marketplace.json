@@ -1,0 +1,12 @@
+{
+  "name": "inspector-g-kit",
+  "description": "Inspector G: audit skills for SaaS codebases",
+  "owner": { "name": "ghauri899", "url": "https://github.com/ghauri899" },
+  "plugins": [
+    {
+      "name": "inspector-g",
+      "source": "./",
+      "description": "Full-stack SaaS audit skills with plain-language reports, every issue listed, and a self-improving learnings file."
+    }
+  ]
+}

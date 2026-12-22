@@ -1,0 +1,1 @@
+{"name":"fixture-nest","dependencies":{"@nestjs/core":"11.1.13","@nestjs/common":"11.1.13","@nestjs/platform-fastify":"11.1.13","@nestjs/websockets":"11.1.13","class-validator":"0.14.1","@prisma/client":"6.0.0"}}

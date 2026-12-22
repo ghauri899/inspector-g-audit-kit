@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+audit-output/
+examples/**/report.html
+examples/**/audit-index.html
+*.zip

@@ -1,0 +1,5 @@
+- [ ] No client code, names, URLs, secrets or personal data anywhere in this PR
+- [ ] `python3 scripts/validate_kit.py` passes
+- [ ] `python3 tests/run_tests.py` passes
+- [ ] New checklist items use new IDs (no renumbering), with a source
+- [ ] `CHANGELOG.md` updated (and `version` in `.claude-plugin/plugin.json` for a release)
